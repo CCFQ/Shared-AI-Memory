@@ -1,0 +1,9 @@
+node_modules/
+store/
+desktop/state.json
+desktop/captures/
+*.log
+*.tmp
+*.lpm.bak
+Thumbs.db
+.DS_Store

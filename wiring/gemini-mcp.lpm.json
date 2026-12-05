@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "life-memory": {
+      "command": "node",
+      "args": [
+        "E:/life-partner-memory/mcp-server.mjs"
+      ],
+      "env": {
+        "LPM_HOME": "E:/life-partner-memory/store"
+      },
+      "timeout": 20000
+    }
+  }
+}

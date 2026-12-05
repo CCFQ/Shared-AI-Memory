@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "staleDays": 120,
+  "sessionRetentionDays": 30,
+  "maxActiveMemories": 500,
+  "duplicateJaccard": 0.55,
+  "contextBudgetChars": 9000,
+  "touchOnRecall": true,
+  "maxContentChars": 50000
+}

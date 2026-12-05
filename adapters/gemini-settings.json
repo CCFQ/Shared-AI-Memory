@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "life-memory": {
+      "command": "node",
+      "args": [
+        "{{MCP}}"
+      ],
+      "env": {
+        "LPM_HOME": "{{STORE}}"
+      },
+      "timeout": 20000
+    }
+  }
+}

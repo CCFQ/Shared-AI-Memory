@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self';">
+  <title>共享记忆库</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 桌宠模式 -->
+  <div id="pet-view" class="pet-view hidden">
+    <div class="pet-pet" id="pet-pet" title="拖动我；双击打开记忆库">
+      <img src="assets/pet.svg" alt="记忆桌宠" draggable="false">
+      <span class="pet-dot" id="pet-dot" title="记忆库状态"></span>
+      <span class="pet-glow"></span>
+    </div>
+    <div class="pet-pills">
+      <span class="pet-pill"><b id="pet-mem">–</b> 记忆</span>
+      <button class="pet-pill pending no-drag" id="pet-pending-pill" title="查看待确认提案">
+        <b id="pet-pending">0</b> 待确认
+      </button>
+    </div>
+    <button class="pet-open no-drag" id="pet-open">打开记忆库</button>
+  </div>
+
+  <!-- 管理面板 -->
+  <div id="panel-view" class="panel-view hidden">
+    <div class="panel-shell">
+      <header class="titlebar">
+        <div class="brand">
+          <img class="brand-avatar" src="assets/pet.svg" alt="">
+          <div class="brand-text">
+            <div class="brand-title">共享记忆库</div>
+            <div class="brand-sub" id="panel-status">正在连接…</div>
+          </div>
+        </div>
+        <div class="win-actions">
+          <button class="win-btn" id="btn-size" title="切换面板大小（小 / 中 / 大）">⤢</button>
+          <button class="win-btn" id="btn-pin" title="窗口置顶">📌</button>
+          <button class="win-btn" id="btn-min" title="最小化">—</button>
+          <button class="win-btn win-close" id="btn-close" title="隐藏到托盘">×</button>
+        </div>
+      </header>
+
+      <section class="stats-row">
+        <div class="stat">
+          <span class="stat-num" id="stat-active">–</span>
+          <span class="stat-label">活跃</span>
+        </div>
+        <div class="stat stat-pending">
+          <span class="stat-num" id="stat-pending">0</span>
+          <span class="stat-label">待确认</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="stat-archived">0</span>
+          <span class="stat-label">归档</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="stat-trash">0</span>
+          <span class="stat-label">回收站</span>
+        </div>
+      </section>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="memories">记忆</button>
+        <button class="tab-btn" data-tab="pending">待确认 <span class="tab-badge hidden" id="tab-pending-count">0</span></button>
+        <button class="tab-btn" data-tab="models">接入</button>
+        <button class="tab-btn" data-tab="settings">设置</button>
+      </nav>
+
+      <main class="content">
+        <section class="tab-panel active" id="tab-memories">
+          <div class="toolbar">
+            <div class="search">
+              <input id="search" type="search" placeholder="搜索记忆、标签、内容…" autocomplete="off">
+              <button class="search-clear hidden" id="search-clear" title="清空">×</button>
+            </div>
+            <button class="btn primary icon-btn" id="btn-add" title="写一条记忆">＋</button>
+          </div>
+
+          <div class="chips" id="type-chips">
+            <button class="chip active" data-type="">全部</button>
+            <button class="chip" data-type="preference">偏好</button>
+            <button class="chip" data-type="decision">决策</button>
+            <button class="chip" data-type="project">项目</button>
+            <button class="chip" data-type="fact">事实</button>
+            <button class="chip" data-type="session">临时</button>
+            <button class="chip chip-archived" data-type="__archived">归档</button>
+          </div>
+
+          <div class="list-meta"><span id="list-count">—</span><span class="muted" id="list-hint"></span></div>
+          <div class="memory-list" id="memory-list"></div>
+          <div class="empty hidden" id="list-empty">
+            <div class="empty-icon">🧠</div>
+            <p>这里还没有记忆</p>
+            <button class="btn primary" id="btn-add-empty">写第一条</button>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-pending">
+          <div class="section-head">
+            <div>
+              <h2>梦整理</h2>
+              <p class="muted" id="pending-meta">正在读取…</p>
+            </div>
+            <button class="btn" id="btn-dream">现在整理</button>
+          </div>
+
+          <div class="proposal-list" id="proposal-list"></div>
+          <div class="pending-empty hidden" id="pending-empty">
+            <div class="empty-icon">🌙</div>
+            <p>暂无可确认的提案</p>
+            <p class="muted">整理只生成建议；删除与归档永远需要你确认。</p>
+          </div>
+
+          <div class="pending-actions hidden" id="pending-actions">
+            <label class="select-all"><input type="checkbox" id="select-all" checked> 全选</label>
+            <div class="spacer"></div>
+            <button class="btn ghost" id="btn-apply-selected">执行选中</button>
+            <button class="btn primary" id="btn-apply-all">全部执行</button>
+          </div>
+
+          <div class="report-row">
+            <button class="link-btn" id="btn-latest-report">查看最近报告</button>
+            <span class="muted" id="report-hint"></span>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-models">
+          <div class="section-head">
+            <div>
+              <h2>模型接入</h2>
+              <p class="muted">所有模型共用同一个 MCP 网关与记忆库</p>
+            </div>
+            <button class="btn" id="btn-refresh-agents">刷新</button>
+          </div>
+
+          <div class="gateway-card" id="gateway-card">
+            <div class="gw-top">
+              <div>
+                <div class="gw-title"><span class="gw-dot"></span> SHARED GATEWAY</div>
+                <div class="gw-sub">MCP stdio · 读取同一份 RULES.md</div>
+              </div>
+              <span class="gw-badge">LOCAL</span>
+            </div>
+            <code class="gw-cmd" id="gw-command">正在读取…</code>
+            <div class="gw-actions">
+              <button class="btn small" data-copy="command">复制命令</button>
+              <button class="btn small" data-copy="claude">Claude 配置</button>
+              <button class="btn small" data-copy="gemini">Gemini 配置</button>
+            </div>
+          </div>
+
+          <div class="install-card">
+            <div class="install-copy">
+              <div class="install-title">让所有 Agent 自动接入</div>
+              <div class="install-sub">写入 Claude Code / Codex / Gemini CLI 的全局 MCP 配置与启动指令；修改前自动备份。</div>
+            </div>
+            <button class="btn primary small" id="btn-install-global">一键接入</button>
+          </div>
+
+          <div class="agents-head">
+            <span>最近 MCP 连接</span>
+            <span class="muted" id="connections-count">—</span>
+          </div>
+          <div class="conn-list" id="connection-list"></div>
+          <div class="conn-empty hidden" id="connection-empty">
+            暂无连接记录。让模型调用 <code>memory_ping</code> 或 <code>memory_bootstrap</code> 后点“刷新”。
+          </div>
+
+          <div class="agents-head">
+            <span>已发现的模型来源</span>
+            <span class="muted" id="agents-count">—</span>
+          </div>
+          <div class="agent-list" id="agent-list"></div>
+          <div class="agent-empty hidden" id="agent-empty">
+            <p>还没有模型写入过记忆。</p>
+            <p class="muted">接入后，模型写入的 source 会自动出现在这里。</p>
+          </div>
+
+          <form class="register-row" id="agent-form">
+            <input id="agent-name" placeholder="登记模型名，例如 GLM / DeepSeek" maxlength="32" autocomplete="off">
+            <button class="btn" type="submit">登记</button>
+          </form>
+          <p class="muted small">登记只是做标记；真正的连接由各客户端加载上面的 MCP 配置完成。</p>
+
+          <div class="connect-help">
+            <h3>接入步骤</h3>
+            <ol>
+              <li>在模型客户端添加 MCP 服务器，命令用上方 gateway 命令，<code>LPM_HOME</code> 指向记忆库。</li>
+              <li>会话开始调用 <code>memory_bootstrap</code>；写入时带上 <code>source</code>。</li>
+              <li>本页会按 source 汇总每个模型的记忆数量与最近活跃时间。</li>
+            </ol>
+            <p class="muted small">Claude Code / Gemini CLI / GLM / DeepSeek / 任意 MCP 客户端都走同一个网关；不支持 MCP 的客户端也可以直接执行 CLI。</p>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="tab-settings">
+          <h2>阈值</h2>
+          <div class="settings-grid">
+            <label>过期天数
+              <input id="cfg-staleDays" type="number" min="1" step="1">
+              <small>fact/project 超过此天数且低价值时建议归档</small>
+            </label>
+            <label>临时记忆保留
+              <input id="cfg-sessionRetentionDays" type="number" min="1" step="1">
+              <small>session 类型多少天后建议归档</small>
+            </label>
+            <label>活跃上限
+              <input id="cfg-maxActiveMemories" type="number" min="10" step="10">
+              <small>超过后按留存分提出归档</small>
+            </label>
+            <label>相似阈值
+              <input id="cfg-duplicateJaccard" type="number" min="0.3" max="0.99" step="0.01">
+              <small>0.55 表示中等相似即可提出合并</small>
+            </label>
+            <label>上下文预算
+              <input id="cfg-contextBudgetChars" type="number" min="1000" step="500">
+              <small>启动包最大字符数</small>
+            </label>
+            <label class="switch-row">检索计数
+              <input id="cfg-touchOnRecall" type="checkbox">
+              <small>检索时更新使用次数与最近使用时间</small>
+            </label>
+          </div>
+          <button class="btn primary block" id="btn-save-config">保存阈值</button>
+
+          <h2>桌面</h2>
+          <div class="settings-actions">
+            <button class="btn" id="btn-pin-setting">窗口置顶</button>
+            <button class="btn" id="btn-autostart">开机自启</button>
+            <button class="btn" id="btn-shortcut">创建桌面快捷方式</button>
+            <button class="btn" id="btn-show-pet">显示桌宠</button>
+            <button class="btn" id="btn-hide-pet">隐藏桌宠</button>
+          </div>
+          <div class="size-row">
+            <span>面板大小</span>
+            <button class="btn small" data-size="small">小</button>
+            <button class="btn small" data-size="medium">中</button>
+            <button class="btn small" data-size="large">大</button>
+          </div>
+          <p class="muted small" style="margin:-4px 0 12px">也可以直接拖动窗口边缘缩放；桌宠会自动保持小尺寸。</p>
+
+          <h2>记忆库</h2>
+          <div class="settings-actions">
+            <button class="btn" id="btn-open-store">打开记忆库目录</button>
+            <button class="btn" id="btn-copy-context">复制启动包</button>
+            <button class="btn" id="btn-export">导出 Markdown</button>
+          </div>
+
+          <div class="info-box">
+            <div><span class="muted">位置</span><code id="settings-home">—</code></div>
+            <div><span class="muted">快捷键</span><span id="settings-shortcut">Ctrl+Alt+M 打开面板 · Ctrl+Alt+N 快速记一条</span></div>
+            <div><span class="muted">运行环境</span><span id="settings-env">—</span></div>
+          </div>
+
+          <button class="btn danger block" id="btn-quit">退出常驻程序</button>
+          <p class="muted small">关闭面板不会退出；程序会留在系统托盘，桌宠继续常驻。</p>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <span class="foot-dot"></span> 仅本机回环 · life-memory
+      </footer>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <script src="app.js"></script>
+</body>
+</html>
