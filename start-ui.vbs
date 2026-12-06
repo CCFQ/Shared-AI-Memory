@@ -10,4 +10,4 @@ If Not fso.FileExists(exe) Then
   WScript.Quit 1
 End If
 sh.CurrentDirectory = base
-sh.Run """" & exe & """ """ & main & """", 0, False
+sh.Run """" & exe & """ """ & main & """ --panel", 1, False

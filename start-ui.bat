@@ -6,4 +6,4 @@ if not exist "node_modules\electron\dist\electron.exe" (
   pause
   exit /b 1
 )
-start "" "node_modules\electron\dist\electron.exe" "desktop\main.cjs"
+start "" "node_modules\electron\dist\electron.exe" "desktop\main.cjs" --panel
